@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* MCH brand palette */
+    --bg-primary: #09110d;
+    --bg-secondary: #101b14;
+    --card: #16231a;
+    --card-elevated: #1b2b20;
+    --primary: #35b96f;
+    --primary-light: #63d98b;
+    --primary-dark: #237b50;
+    --text-primary: #f0f5f1;
+    --text-secondary: #91a397;
+    --border: #26392c;
+    --error: #ef6464;
+    --warning: #e9b44c;
+    --success: #63d98b;
+
+    /* shadcn HSL tokens mapped to the brand palette */
+    --background: 156 33% 5%;
+    --foreground: 120 20% 95%;
+    --card-foreground: 120 20% 95%;
+    --popover: 156 28% 10%;
+    --popover-foreground: 120 20% 95%;
+    --primary-hsl: 147 47% 47%;
+    --primary-foreground: 156 33% 6%;
+    --secondary: 156 25% 12%;
+    --secondary-foreground: 120 15% 85%;
+    --muted: 156 22% 11%;
+    --muted-foreground: 140 10% 61%;
+    --accent: 156 25% 14%;
+    --accent-foreground: 120 20% 95%;
+    --destructive: 0 76% 66%;
+    --destructive-foreground: 0 0% 98%;
+    --border-hsl: 140 20% 19%;
+    --input: 140 20% 19%;
+    --ring: 147 47% 47%;
+    --radius: 0.625rem;
+
+    --success-hsl: 147 55% 62%;
+    --warning-hsl: 40 75% 61%;
+    --error-hsl: 0 76% 66%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    background: var(--bg-primary);
+  }
+
+  ::selection {
+    background: rgba(53, 185, 111, 0.3);
+  }
+}
+
+@layer utilities {
+  .text-secondary {
+    color: var(--text-secondary);
+  }
+  .bg-card-elevated {
+    background-color: var(--card-elevated);
+  }
+  .bg-surface {
+    background-color: var(--bg-secondary);
+  }
+}
+
+/* Slim scrollbars that match the dark theme */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #26392c transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #26392c;
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
