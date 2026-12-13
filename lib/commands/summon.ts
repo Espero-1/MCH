@@ -109,10 +109,6 @@ export const COMMON_EFFECTS = [
   'darkness',
 ] as const;
 
-const ATTRIBUTE_DEFAULTS: Record<string, number> = Object.fromEntries(
-  COMMON_ATTRIBUTES.map((a) => [a.id, a.def])
-);
-
 function nameTag(doc: SummonDoc, version: McVersion): string {
   const modern = usesComponents(version);
   const value = modern
@@ -175,21 +171,17 @@ export function summonToCommand(doc: SummonDoc, version: McVersion): string {
   if (doc.persistent) tags.push('PersistenceRequired:1b');
   if (doc.glowing) tags.push(modern ? 'Glowing:true' : 'Glowing:1b');
 
-  // health: write attribute + current Health when above default
+  // health: write both current Health and the max_health attribute
   if (doc.health !== 20) {
     tags.push(`Health:${doc.health}f`);
-  }
-  if (doc.health !== 20 || doc.attributes.some((a) => a.attribute === 'max_health')) {
     const id = lowerAttr ? 'minecraft:max_health' : 'minecraft:generic.max_health';
     const attr = lowerAttr
       ? `{id:"${id}",base:${doc.health}d}`
       : `{Name:"${id}",Base:${doc.health}d}`;
-    if (!doc.attributes.some((a) => a.attribute === 'max_health')) {
-      tags.push(lowerAttr ? `attributes:[${attr}]` : `Attributes:[${attr}]`);
-    }
+    tags.push(lowerAttr ? `attributes:[${attr}]` : `Attributes:[${attr}]`);
   }
 
-  const otherAttrs = doc.attributes.filter((a) => a.attribute !== 'max_health' && a.attribute !== ATTRIBUTE_DEFAULTS[a.attribute]);
+  const otherAttrs = doc.attributes.filter((a) => a.attribute !== 'max_health');
   if (otherAttrs.length > 0) {
     const list = otherAttrs
       .map((a) => {
