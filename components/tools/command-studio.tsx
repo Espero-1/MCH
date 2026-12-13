@@ -17,13 +17,14 @@ import {
 } from '@/components/ui/select';
 import { MC_COLORS, MC_COLOR_HEX, MC_VERSIONS } from '@/lib/commands/minecraft-data';
 import { newSegment, tellrawToCommand, type TellrawDoc, type TextSegment } from '@/lib/commands/tellraw';
-import { giveToCommand, validateGive, giveWarnings, type GiveDoc } from '@/lib/commands/give';
-import { titleToCommands, validateTitle, type TitleDoc } from '@/lib/commands/title';
-import { summonToCommand, validateSummon, type SummonDoc } from '@/lib/commands/summon';
+import { type GiveDoc } from '@/lib/commands/give';
+import { type SummonDoc } from '@/lib/commands/summon';
+import { GiveGenerator } from '@/components/tools/give-generator';
+import { SummonGenerator } from '@/components/tools/summon-generator';
 import { CopyButton } from '@/components/tools/copy-button';
 import { EditorCard, ErrorList, ValidBadge } from '@/components/tools/editor-utils';
 import { SegmentEditor, TellrawPreview } from '@/components/tools/tellraw-editor';
-import { EnchantmentEditor, toRoman } from '@/components/tools/enchantment-editor';
+import { titleToCommands, validateTitle, type TitleDoc } from '@/lib/commands/title';
 import { Plus, Trash2, RotateCcw, Wand2, AlertCircle } from 'lucide-react';
 import type { McVersion } from '@/lib/commands/minecraft-data';
 import { getEnchant } from '@/lib/commands/enchantments';
@@ -402,226 +403,63 @@ function TitleTab({ version }: { version: string }) {
   );
 }
 
-function GiveTab({ version }: { version: string }) {
-  const [doc, setDoc] = useState<GiveDoc>({
-    item: 'diamond_sword',
-    count: 1,
-    customName: '',
-    target: '@s',
-    enchantments: [],
-  });
+const giveInitialState: GiveDoc = {
+  item: 'diamond_sword',
+  count: 1,
+  target: '@s',
+  nameSegments: [],
+  loreLines: [],
+  enchantments: [],
+  unbreakable: false,
+  hideFlags: 0,
+  attributeModifiers: [],
+};
 
-  const errors = validateGive(doc);
-  const warnings = giveWarnings(doc);
-  const command = errors.length === 0 ? giveToCommand(doc, version as McVersion) : '';
+const summonInitialState: SummonDoc = {
+  entity: 'minecraft:creeper',
+  useCoordinates: false,
+  x: 0,
+  y: 64,
+  z: 0,
+  nameSegments: [],
+  nameVisible: false,
+  invulnerable: false,
+  silent: false,
+  noGravity: false,
+  noAI: false,
+  persistent: false,
+  glowing: false,
+  health: 20,
+  attributes: [],
+  effects: [],
+  equipment: { mainhand: '', offhand: '', head: '', chest: '', legs: '', feet: '' },
+  isBaby: false,
+  creeperCharged: false,
+  villagerProfession: '',
+};
+
+function GiveTab({ version }: { version: string }) {
+  const [doc, setDoc] = useState<GiveDoc>(giveInitialState);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
-      <div className="space-y-6">
-        <EditorCard title="Item" description="What to give, and how much.">
-          <div className="space-y-2">
-            <Label>Item identifier</Label>
-            <Input
-              value={doc.item}
-              onChange={(e) => setDoc({ ...doc, item: e.target.value })}
-              placeholder="diamond_sword"
-              className="font-mono"
-            />
-          </div>
-          <div className="space-y-2">
-            <div className="flex justify-between">
-              <Label>Amount</Label>
-              <span className="text-sm text-secondary">{doc.count}</span>
-            </div>
-            <Slider
-              value={[doc.count]}
-              min={1}
-              max={64}
-              step={1}
-              onValueChange={([v]) => setDoc({ ...doc, count: v })}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>Custom name (optional)</Label>
-            <Input
-              value={doc.customName}
-              onChange={(e) => setDoc({ ...doc, customName: e.target.value })}
-              placeholder="Blade of the Dawn"
-            />
-          </div>
-        </EditorCard>
-
-        <EditorCard title="Enchantments" description="Add multiple enchantments with custom levels.">
-          <EnchantmentEditor
-            enchantments={doc.enchantments}
-            item={doc.item}
-            version={version as McVersion}
-            warnings={warnings}
-            onChange={(enchantments) => setDoc({ ...doc, enchantments })}
-          />
-        </EditorCard>
-      </div>
-
-      <div className="space-y-6">
-        <EditorCard title="Recipient">
-          <Select value={doc.target} onValueChange={(v) => setDoc({ ...doc, target: v })}>
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {['@s', '@a', '@p'].map((t) => (
-                <SelectItem key={t} value={t}>
-                  {t}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </EditorCard>
-
-        <Card className="p-5">
-          <h3 className="mb-3 font-semibold">Item preview</h3>
-          {errors.length > 0 ? (
-            <p className="text-sm text-secondary">Fix the errors to see the item.</p>
-          ) : (
-            <div className="rounded-lg border border-border bg-[#1e1f22] p-4">
-              <p className="font-medium text-white">
-                {doc.customName || doc.item.replace('minecraft:', '').replace(/_/g, ' ')}
-              </p>
-              {doc.enchantments.length > 0 && (
-                <ul className="mt-2 space-y-0.5 text-sm text-[#7f7f7f]">
-                  {doc.enchantments.map((e) => (
-                    <li key={e.id} className="text-[#8f8fd0]">
-                      {getEnchant(e.id)?.label ?? e.id} {toRoman(e.level)}
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
-        </Card>
-
-        <CommandOutput
-          command={command}
-          errors={errors}
-          onReset={() =>
-            setDoc({
-              item: 'diamond_sword',
-              count: 1,
-              customName: '',
-              target: '@s',
-              enchantments: [],
-            })
-          }
-        />
-      </div>
-    </div>
+    <GiveGenerator
+      doc={doc}
+      onChange={setDoc}
+      version={version as McVersion}
+      onReset={() => setDoc(giveInitialState)}
+    />
   );
 }
 
 function SummonTab({ version }: { version: string }) {
-  const [doc, setDoc] = useState<SummonDoc>({
-    entity: 'minecraft:creeper',
-    useCoordinates: false,
-    x: 0,
-    y: 64,
-    z: 0,
-    customName: '',
-    invulnerable: false,
-    noAI: false,
-    glowing: false,
-    persistent: false,
-  });
-
-  const errors = validateSummon(doc);
-  const command = errors.length === 0 ? summonToCommand(doc, version as never) : '';
+  const [doc, setDoc] = useState<SummonDoc>(summonInitialState);
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_400px]">
-      <EditorCard title="Entity" description="What to summon and where.">
-        <div className="space-y-2">
-          <Label>Entity identifier</Label>
-          <Input
-            value={doc.entity}
-            onChange={(e) => setDoc({ ...doc, entity: e.target.value })}
-            placeholder="minecraft:creeper"
-            className="font-mono"
-          />
-        </div>
-        <div className="flex items-center justify-between rounded-lg border border-border p-3">
-          <Label>Use exact coordinates</Label>
-          <Switch
-            checked={doc.useCoordinates}
-            onCheckedChange={(v) => setDoc({ ...doc, useCoordinates: v })}
-          />
-        </div>
-        {doc.useCoordinates && (
-          <div className="grid grid-cols-3 gap-3">
-            {(['x', 'y', 'z'] as const).map((axis) => (
-              <div key={axis} className="space-y-2">
-                <Label className="uppercase">{axis}</Label>
-                <Input
-                  type="number"
-                  value={doc[axis]}
-                  onChange={(e) =>
-                    setDoc({ ...doc, [axis]: Number(e.target.value) || 0 })
-                  }
-                />
-              </div>
-            ))}
-          </div>
-        )}
-      </EditorCard>
-
-      <div className="space-y-6">
-        <EditorCard title="Properties">
-          <div className="space-y-2">
-            <Label>Custom name (optional)</Label>
-            <Input
-              value={doc.customName}
-              onChange={(e) => setDoc({ ...doc, customName: e.target.value })}
-              placeholder="Moby"
-            />
-          </div>
-          {(
-            [
-              ['invulnerable', 'Invulnerable'],
-              ['noAI', 'No AI (frozen in place)'],
-              ['glowing', 'Glowing outline'],
-              ['persistent', 'Never despawns'],
-            ] as const
-          ).map(([key, label]) => (
-            <label
-              key={key}
-              className="flex items-center justify-between rounded-lg border border-border p-3 text-sm"
-            >
-              {label}
-              <Switch
-                checked={doc[key]}
-                onCheckedChange={(v) => setDoc({ ...doc, [key]: v })}
-              />
-            </label>
-          ))}
-        </EditorCard>
-
-        <CommandOutput
-          command={command}
-          errors={errors}
-          onReset={() =>
-            setDoc({
-              entity: 'minecraft:creeper',
-              useCoordinates: false,
-              x: 0,
-              y: 64,
-              z: 0,
-              customName: '',
-              invulnerable: false,
-              noAI: false,
-              glowing: false,
-              persistent: false,
-            })
-          }
-        />
-      </div>
-    </div>
+    <SummonGenerator
+      doc={doc}
+      onChange={setDoc}
+      version={version as McVersion}
+      onReset={() => setDoc(summonInitialState)}
+    />
   );
 }
