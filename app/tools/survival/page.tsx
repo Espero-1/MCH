@@ -1,18 +1,7 @@
-import { PageHeader, ComingSoon } from '@/components/layout/page-header';
+import { SurvivalStudio } from '@/components/survival/survival-studio';
 
-export const metadata = { title: 'Survival Assistant' };
+export const metadata = { title: 'Survival Studio' };
 
 export default function SurvivalPage() {
-  return (
-    <div>
-      <PageHeader
-        title="Survival Assistant"
-        subtitle="Survival projects, resource checklists, crafting calculations, farming plans and goal tracking."
-      />
-      <ComingSoon
-        title="Survival planning is on the way"
-        description="Set survival goals, generate resource checklists, calculate crafting needs and track your progress across seasons."
-      />
-    </div>
-  );
+  return <SurvivalStudio />;
 }

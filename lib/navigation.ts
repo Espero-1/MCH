@@ -42,11 +42,10 @@ export const toolNav: ToolNavItem[] = [
     comingSoon: true,
   },
   {
-    label: 'Survival Assistant',
+    label: 'Survival Studio',
     href: '/tools/survival',
     icon: 'HeartPulse',
-    description: 'Goals, checklists and planning',
-    comingSoon: true,
+    description: 'Materials, crafting, brewing, enchanting and travel',
   },
   {
     label: 'AI Assistant',

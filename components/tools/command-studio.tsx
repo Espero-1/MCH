@@ -25,6 +25,7 @@ import { CopyButton } from '@/components/tools/copy-button';
 import { EditorCard, ErrorList, ValidBadge } from '@/components/tools/editor-utils';
 import { SegmentEditor, TellrawPreview } from '@/components/tools/tellraw-editor';
 import { titleToCommands, validateTitle, type TitleDoc } from '@/lib/commands/title';
+import { CommandLibrary } from '@/components/tools/command-library';
 import { Plus, Trash2, RotateCcw, Wand2, AlertCircle } from 'lucide-react';
 import type { McVersion } from '@/lib/commands/minecraft-data';
 import { getEnchant } from '@/lib/commands/enchantments';
@@ -44,6 +45,7 @@ export function CommandStudio() {
             <TabsTrigger value="title">/title</TabsTrigger>
             <TabsTrigger value="give">/give</TabsTrigger>
             <TabsTrigger value="summon">/summon</TabsTrigger>
+            <TabsTrigger value="library">Library</TabsTrigger>
           </TabsList>
           <div className="flex items-center gap-3">
             <Label className="text-xs text-secondary">Minecraft version</Label>
@@ -73,6 +75,13 @@ export function CommandStudio() {
         </TabsContent>
         <TabsContent value="summon" className="mt-6">
           <SummonTab version={version} />
+        </TabsContent>
+        <TabsContent value="library" className="mt-6">
+          <CommandLibrary
+            onOpenInGenerator={(kind) => {
+              setTab(kind);
+            }}
+          />
         </TabsContent>
       </Tabs>
     </div>
