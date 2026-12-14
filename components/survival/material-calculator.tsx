@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Plus, Trash2, PackageOpen, Pencil, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -22,6 +22,23 @@ export function MaterialCalculator() {
   const [count, setCount] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editValue, setEditValue] = useState('');
+
+  // Consume a material list transferred from Build Studio.
+  useEffect(() => {
+    try {
+      const raw = sessionStorage.getItem('mch.material-transfer');
+      if (!raw) return;
+      sessionStorage.removeItem('mch.material-transfer');
+      const parsed = JSON.parse(raw) as { item: string; count: number }[];
+      if (!Array.isArray(parsed)) return;
+      const transferred: Entry[] = parsed
+        .filter((e) => typeof e?.item === 'string' && Number.isFinite(e?.count) && e.count >= 1)
+        .map((e) => ({ id: Math.random().toString(36).slice(2, 10), item: e.item, count: e.count }));
+      if (transferred.length > 0) setEntries(transferred);
+    } catch {
+      // ignore malformed transfer data
+    }
+  }, []);
 
   const add = () => {
     const n = parseInt(count, 10);

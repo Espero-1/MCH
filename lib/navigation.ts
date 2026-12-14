@@ -17,8 +17,7 @@ export const toolNav: ToolNavItem[] = [
     label: 'Build Studio',
     href: '/tools/build-studio',
     icon: 'Hammer',
-    description: 'Plan buildings, stages and materials',
-    comingSoon: true,
+    description: '3D voxel editor with material lists',
   },
   {
     label: 'Server Studio',
