@@ -17,14 +17,13 @@ import {
   parseKey, keyOf, toBlueprint, parseBlueprint, type BuildDoc,
 } from '@/lib/builds/model';
 import { formatStacks, stackSize } from '@/lib/survival/data';
-import { getSupabaseBrowserClient } from '@/lib/supabase-browser';
+import { listBuilds, createBuild, updateBuild, deleteBuildById, type SavedBuild } from '@/lib/supabase-browser';
 import { cn } from '@/lib/utils';
 
-interface SavedBuild {
-  id: string;
-  name: string;
-  blocks: Record<string, string>;
-  updated_at: string;
+interface ImportSummary {
+  doc: BuildDoc;
+  format: string;
+  blockCount: number;
 }
 
 export function BuildStudio() {
@@ -44,6 +43,7 @@ export function BuildStudio() {
   const [renaming, setRenaming] = useState(false);
   const [renameValue, setRenameValue] = useState('');
   const [importText, setImportText] = useState('');
+  const [pendingImport, setPendingImport] = useState<ImportSummary | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const stats = useMemo(() => buildStats(doc), [doc]);
@@ -66,20 +66,14 @@ export function BuildStudio() {
 
   // Load saved builds list on mount
   const refreshSaved = useCallback(async () => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
     setLoading(true);
-    const { data, error } = await supabase
-      .from('builds')
-      .select('id, name, blocks, updated_at')
-      .order('updated_at', { ascending: false })
-      .limit(50);
+    const { builds, error } = await listBuilds();
     setLoading(false);
     if (error) {
-      toast({ title: 'Could not load saved builds', description: error.message, variant: 'destructive' });
+      toast({ title: 'Could not load saved builds', description: error, variant: 'destructive' });
       return;
     }
-    setSavedBuilds((data ?? []) as SavedBuild[]);
+    setSavedBuilds(builds);
   }, [toast]);
 
   useEffect(() => {
@@ -94,8 +88,9 @@ export function BuildStudio() {
           toast({ title: 'Nothing to pick there', description: 'Click an existing block, or switch to the Place tool to start building.' });
           return;
         }
-        const [, xs, ys, zs] = clickedBlock.split(/__ground__|,/).filter(Boolean);
+        const [xs, ys, zs] = clickedBlock.replace('__ground__', '').split(',');
         const gx = parseInt(xs, 10), gy = parseInt(ys, 10), gz = parseInt(zs, 10);
+        if (![gx, gy, gz].every(Number.isFinite)) return;
         commit((d) => placeBlock(d, gx, gy, gz, activeBlock));
         return;
       }
@@ -166,28 +161,16 @@ export function BuildStudio() {
   };
 
   const save = async () => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) {
-      toast({ title: 'Saving unavailable', description: 'Database is not configured in this environment.', variant: 'destructive' });
-      return;
-    }
     setSaving(true);
     try {
       if (currentId) {
-        const { error } = await supabase
-          .from('builds')
-          .update({ name: doc.name, blocks: doc.blocks, updated_at: new Date().toISOString() })
-          .eq('id', currentId);
-        if (error) throw error;
+        const { error } = await updateBuild(currentId, doc.name, doc.blocks);
+        if (error) throw new Error(error);
         toast({ title: 'Build saved' });
       } else {
-        const { data, error } = await supabase
-          .from('builds')
-          .insert({ name: doc.name, blocks: doc.blocks })
-          .select('id')
-          .single();
-        if (error) throw error;
-        setCurrentId((data as { id: string }).id);
+        const { id, error } = await createBuild(doc.name, doc.blocks);
+        if (error) throw new Error(error);
+        setCurrentId(id);
         toast({ title: 'Build created' });
       }
       await refreshSaved();
@@ -203,7 +186,13 @@ export function BuildStudio() {
   };
 
   const loadBuild = (b: SavedBuild) => {
-    setDoc({ name: b.name, blocks: b.blocks });
+    // Drop corrupt coordinates (e.g. NaN keys from earlier bug)
+    const clean: Record<string, string> = {};
+    for (const [k, v] of Object.entries(b.blocks)) {
+      const { x, y, z } = parseKey(k);
+      if ([x, y, z].every(Number.isFinite)) clean[k] = v;
+    }
+    setDoc({ name: b.name, blocks: clean });
     setHistory([]);
     setFuture([]);
     setCurrentId(b.id);
@@ -212,11 +201,9 @@ export function BuildStudio() {
   };
 
   const deleteBuild = async (b: SavedBuild) => {
-    const supabase = getSupabaseBrowserClient();
-    if (!supabase) return;
-    const { error } = await supabase.from('builds').delete().eq('id', b.id);
+    const { error } = await deleteBuildById(b.id);
     if (error) {
-      toast({ title: 'Delete failed', description: error.message, variant: 'destructive' });
+      toast({ title: 'Delete failed', description: error, variant: 'destructive' });
       return;
     }
     if (currentId === b.id) setCurrentId(null);
