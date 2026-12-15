@@ -2,14 +2,13 @@
 
 import { useState } from 'react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Calculator, Hammer, FlaskConical, Wand2, ArrowRightLeft, Sparkles } from 'lucide-react';
+import { Calculator, Hammer, FlaskConical, Wand2, ArrowRightLeft } from 'lucide-react';
 import { PageHeader } from '@/components/layout/page-header';
 import { MaterialCalculator } from '@/components/survival/material-calculator';
 import { CraftingPlanner } from '@/components/survival/crafting-planner';
 import { PotionGuide } from '@/components/survival/potion-guide';
-import { EnchantmentPlanner } from '@/components/survival/enchantment-planner';
+import { EnchantingPlanner } from '@/components/survival/enchanting-planner';
 import { CoordinateConverter } from '@/components/survival/coordinate-converter';
-import { XpCalculator } from '@/components/survival/xp-calculator';
 
 export function SurvivalStudio() {
   const [tab, setTab] = useState('materials');
@@ -34,13 +33,10 @@ export function SurvivalStudio() {
                 <FlaskConical className="h-4 w-4" /> Brewing
               </TabsTrigger>
               <TabsTrigger value="enchanting" className="gap-1.5">
-                <Wand2 className="h-4 w-4" /> Enchanting
+                <Wand2 className="h-4 w-4" /> Enchanting &amp; XP
               </TabsTrigger>
               <TabsTrigger value="coords" className="gap-1.5">
                 <ArrowRightLeft className="h-4 w-4" /> Coordinates
-              </TabsTrigger>
-              <TabsTrigger value="xp" className="gap-1.5">
-                <Sparkles className="h-4 w-4" /> XP
               </TabsTrigger>
             </TabsList>
           </div>
@@ -55,16 +51,11 @@ export function SurvivalStudio() {
             <PotionGuide />
           </TabsContent>
           <TabsContent value="enchanting" className="mt-6">
-            <EnchantmentPlanner />
+            <EnchantingPlanner />
           </TabsContent>
           <TabsContent value="coords" className="mt-6">
             <div className="max-w-2xl">
               <CoordinateConverter />
-            </div>
-          </TabsContent>
-          <TabsContent value="xp" className="mt-6">
-            <div className="max-w-2xl">
-              <XpCalculator />
             </div>
           </TabsContent>
         </Tabs>

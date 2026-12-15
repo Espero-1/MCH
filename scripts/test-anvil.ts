@@ -25,10 +25,10 @@ const e = (id: string, level: number) => ({ id, level });
 {
   const books = [e('minecraft:sharpness', 5), e('minecraft:looting', 3)];
   const r = planAnvil({ item: 'diamond_sword', existing: [], priorWork: 0, books });
-  // optimal: combine books (Looting III = 6 + SW V = 5 → 11) + apply (11 + 0 + 1 = 12) = 23
-  check('two-book optimal = 23', r.best.totalLevels === 23, `got ${r.best.totalLevels}`);
+  // optimal: apply Sharpness V book (5), then Looting III book (6 + penalty 1) = 12
+  check('two-book optimal = 12', r.best.totalLevels === 12, `got ${r.best.totalLevels}`);
   check('two-book ops = 2', r.best.operations === 2);
-  check('sequential worse', r.sequentialLevels > r.best.totalLevels, `seq ${r.sequentialLevels}`);
+  check('optimal not worse than sequential', r.best.totalLevels <= r.sequentialLevels, `seq ${r.sequentialLevels}`);
 }
 
 // 3. Prior work penalty: item used twice adds 3 levels.

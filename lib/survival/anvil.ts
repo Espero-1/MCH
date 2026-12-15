@@ -221,7 +221,7 @@ export function planAnvil(input: PlannerInput): PlanResult {
   const bookPareto: ParetoState[][] = Array.from({ length: 1 << n }, () => []);
   for (let mask = 1; mask < 1 << n; mask++) {
     const states: ParetoState[] = [];
-    const bits = [...Array(n).keys()].filter((i) => mask & (1 << i));
+    const bits = Array.from({ length: n }, (_, i) => i).filter((i) => mask & (1 << i));
     if (bits.length === 1) {
       // fresh book, no anvil use yet
       states.push({ cost: 0, work: 0, ops: [] });
@@ -254,7 +254,7 @@ export function planAnvil(input: PlannerInput): PlanResult {
                   kind: 'combine-books',
                   targetLabel: label(targetBooks),
                   sacrificeLabel: label(sacrificeBooks),
-                  enchantCost,
+                  enchantCost: enchCost,
                   penaltyTarget: priorWorkPenalty(a.work),
                   penaltySacrifice: priorWorkPenalty(b.work),
                   total: enchCost + priorWorkPenalty(a.work) + priorWorkPenalty(b.work),
@@ -307,7 +307,7 @@ export function planAnvil(input: PlannerInput): PlanResult {
                 kind: 'apply-book',
                 targetLabel: `your ${input.item.replace(/_/g, ' ')}`,
                 sacrificeLabel: label(groupBooks),
-                enchantCost,
+                enchantCost: enchCost,
                 penaltyTarget: pT,
                 penaltySacrifice: pB,
                 total: enchCost + pT + pB,
@@ -346,7 +346,7 @@ export function planAnvil(input: PlannerInput): PlanResult {
               kind: 'apply-book',
               targetLabel: `your ${input.item.replace(/_/g, ' ')}`,
               sacrificeLabel: label(groupBooks),
-              enchantCost,
+              enchantCost: enchCost,
               penaltyTarget: pT,
               penaltySacrifice: pB,
               total: enchCost + pT + pB,
@@ -381,7 +381,7 @@ export function planAnvil(input: PlannerInput): PlanResult {
       (e) => !s.ops.some((op) => op.dropped.includes(e.id))
     ),
     itemWorkAfter: s.work,
-    dropped: [...new Set(s.ops.flatMap((op) => op.dropped))],
+    dropped: Array.from(new Set(s.ops.flatMap((op) => op.dropped))),
     notes,
   });
 
@@ -404,7 +404,7 @@ export function planAnvil(input: PlannerInput): PlanResult {
 }
 
 function bitsOf(mask: number, n: number): number[] {
-  return [...Array(n).keys()].filter((i) => mask & (1 << i));
+  return Array.from({ length: n }, (_, i) => i).filter((i) => mask & (1 << i));
 }
 
 function emptyPlan(notes: string[]): AnvilPlan {
